@@ -169,6 +169,7 @@ return [
         // Custom Service Providers...
         App\Providers\CqrsServiceProvider::class,
         App\Providers\RepositoryServiceProvider::class,
+        App\Providers\DashboardServiceProvider::class,
     ],
 
 ];
