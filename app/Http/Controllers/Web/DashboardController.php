@@ -47,6 +47,11 @@ class DashboardController extends Controller
             // Determine which dashboard view to display based on the user's role
             $viewName = 'dashboard.' . strtolower($user->role->value);
             
+            // Handle "case_manager" role which uses underscore in the view name
+            if ($user->role === \App\Domain\Enums\UserRole::CaseManager) {
+                $viewName = 'dashboard.case_manager';
+            }
+            
             return view($viewName, [
                 'dashboardData' => $dashboardData,
             ]);

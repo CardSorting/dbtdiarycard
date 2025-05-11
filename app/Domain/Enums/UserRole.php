@@ -8,6 +8,7 @@ enum UserRole: string
     case Enterprise = 'enterprise';
     case OrganizationAdmin = 'organization_admin';
     case Therapist = 'therapist';
+    case CaseManager = 'case_manager';
     case PeerMentor = 'peer_mentor';
     case Client = 'client';
 }

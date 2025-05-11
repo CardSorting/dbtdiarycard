@@ -72,6 +72,7 @@ class PermissionService implements PermissionServiceInterface
             UserRole::Enterprise->value => $this->getEnterprisePermissions(),
             UserRole::OrganizationAdmin->value => $this->getOrganizationAdminPermissions(),
             UserRole::Therapist->value => $this->getTherapistPermissions(),
+            UserRole::CaseManager->value => $this->getCaseManagerPermissions(),
             UserRole::PeerMentor->value => $this->getPeerMentorPermissions(),
             UserRole::Client->value => $this->getClientPermissions(),
             default => [],
@@ -177,6 +178,27 @@ class PermissionService implements PermissionServiceInterface
             Permission::ManageDiaryCards,
             Permission::ViewDiaryCards,
             Permission::ManageClinicalData,
+            Permission::ViewClinicalData,
+            Permission::GenerateReports,
+            Permission::ViewReports,
+            Permission::ManageAttendance,
+            Permission::ViewAttendance,
+            Permission::ManageBehavioralNotes,
+            Permission::ViewBehavioralNotes,
+            Permission::ManageTests,
+            Permission::ViewTests,
+            Permission::ViewAnalytics,
+        ];
+    }
+    
+    /**
+     * Get the permissions for the CaseManager role.
+     */
+    private function getCaseManagerPermissions(): array
+    {
+        return [
+            Permission::ViewClients,
+            Permission::ViewClient,
             Permission::ViewClinicalData,
             Permission::GenerateReports,
             Permission::ViewReports,

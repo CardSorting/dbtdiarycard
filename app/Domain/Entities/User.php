@@ -63,6 +63,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the case manager profile associated with the user.
+     */
+    public function caseManager(): HasOne
+    {
+        return $this->hasOne(CaseManager::class);
+    }
+
+    /**
      * Check if the user is an admin.
      */
     public function isAdmin(): bool
@@ -84,5 +92,13 @@ class User extends Authenticatable
     public function isClient(): bool
     {
         return $this->role === UserRole::Client;
+    }
+
+    /**
+     * Check if the user is a case manager.
+     */
+    public function isCaseManager(): bool
+    {
+        return $this->role === UserRole::CaseManager;
     }
 }

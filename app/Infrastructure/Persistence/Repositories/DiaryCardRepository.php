@@ -18,6 +18,192 @@ class DiaryCardRepository extends BaseRepository implements DiaryCardRepositoryI
     {
         parent::__construct($model);
     }
+    
+    /**
+     * Count diary cards by case manager ID.
+     */
+    public function countByCaseManager(int $caseManagerId): int
+    {
+        return $this->model->whereHas('client', function ($query) use ($caseManagerId) {
+            $query->where('case_manager_id', $caseManagerId);
+        })->count();
+    }
+    
+    /**
+     * Get diary card completion rate by case manager ID.
+     */
+    public function getCompletionRateByCaseManager(int $caseManagerId): float
+    {
+        $totalCards = $this->countByCaseManager($caseManagerId);
+        
+        if ($totalCards === 0) {
+            return 0;
+        }
+        
+        $completedCards = $this->model->whereHas('client', function ($query) use ($caseManagerId) {
+            $query->where('case_manager_id', $caseManagerId);
+        })->where('is_completed', true)->count();
+        
+        return $completedCards / $totalCards;
+    }
+    
+    /**
+     * Find diary cards by a case manager ID.
+     */
+    public function findByCaseManager(int $caseManagerId, array $orderBy = [], int $limit = null)
+    {
+        $query = $this->model->whereHas('client', function ($query) use ($caseManagerId) {
+            $query->where('case_manager_id', $caseManagerId);
+        });
+        
+        // Apply order by
+        foreach ($orderBy as $column => $direction) {
+            $query->orderBy($column, $direction);
+        }
+        
+        // Apply limit
+        if ($limit) {
+            $query->limit($limit);
+        }
+        
+        return $query->get();
+    }
+    
+    /**
+     * Get completion rate by client for a case manager.
+     */
+    public function getCompletionRateByClientForCaseManager(int $caseManagerId): array
+    {
+        $result = [];
+        
+        // Get all clients for this case manager
+        $clients = \App\Domain\Entities\Client::where('case_manager_id', $caseManagerId)->get();
+        
+        foreach ($clients as $client) {
+            $totalCards = $this->model->where('client_id', $client->id)->count();
+            $completedCards = $this->model->where('client_id', $client->id)
+                ->where('is_completed', true)
+                ->count();
+            
+            $rate = $totalCards > 0 ? $completedCards / $totalCards : 0;
+            
+            $result[] = [
+                'client_id' => $client->id,
+                'client_name' => $client->user->name,
+                'completion_rate' => $rate,
+                'total_cards' => $totalCards,
+                'completed_cards' => $completedCards
+            ];
+        }
+        
+        return $result;
+    }
+    
+    /**
+     * Get weekly completion trend by case manager.
+     */
+    public function getWeeklyCompletionTrendByCaseManager(int $caseManagerId, int $weeks): array
+    {
+        $result = [];
+        $now = \Carbon\Carbon::now();
+        
+        // Calculate completion rate for each of the past N weeks
+        for ($i = 0; $i < $weeks; $i++) {
+            $weekStart = $now->copy()->subWeeks($i)->startOfWeek();
+            $weekEnd = $weekStart->copy()->endOfWeek();
+            
+            $totalCards = $this->model->whereHas('client', function ($query) use ($caseManagerId) {
+                $query->where('case_manager_id', $caseManagerId);
+            })
+            ->whereBetween('created_at', [$weekStart, $weekEnd])
+            ->count();
+            
+            $completedCards = $this->model->whereHas('client', function ($query) use ($caseManagerId) {
+                $query->where('case_manager_id', $caseManagerId);
+            })
+            ->whereBetween('created_at', [$weekStart, $weekEnd])
+            ->where('is_completed', true)
+            ->count();
+            
+            $rate = $totalCards > 0 ? $completedCards / $totalCards : 0;
+            
+            $result[] = [
+                'week' => $weekStart->format('Y-m-d'),
+                'completion_rate' => $rate,
+                'total_cards' => $totalCards,
+                'completed_cards' => $completedCards
+            ];
+        }
+        
+        return $result;
+    }
+    
+    /**
+     * Get completion rate by client stage for a case manager.
+     */
+    public function getCompletionRateByClientStageByCaseManager(int $caseManagerId): array
+    {
+        $result = [];
+        
+        // Get all clients for this case manager, grouped by stage
+        $clientsByStage = \App\Domain\Entities\Client::where('case_manager_id', $caseManagerId)
+            ->get()
+            ->groupBy('stage');
+        
+        foreach ($clientsByStage as $stage => $clients) {
+            $clientIds = $clients->pluck('id')->toArray();
+            
+            $totalCards = $this->model->whereIn('client_id', $clientIds)->count();
+            $completedCards = $this->model->whereIn('client_id', $clientIds)
+                ->where('is_completed', true)
+                ->count();
+            
+            $rate = $totalCards > 0 ? $completedCards / $totalCards : 0;
+            
+            $result[$stage] = [
+                'completion_rate' => $rate,
+                'client_count' => count($clients),
+                'total_cards' => $totalCards,
+                'completed_cards' => $completedCards
+            ];
+        }
+        
+        return $result;
+    }
+    
+    /**
+     * Get compliance alerts by case manager.
+     */
+    public function getComplianceAlertsByCaseManager(int $caseManagerId): array
+    {
+        $alerts = [];
+        $now = \Carbon\Carbon::now();
+        
+        // Get clients who haven't completed a diary card in the last 7 days
+        $clients = \App\Domain\Entities\Client::where('case_manager_id', $caseManagerId)
+            ->where('status', 'active')
+            ->get();
+        
+        foreach ($clients as $client) {
+            $lastEntry = $this->model->where('client_id', $client->id)
+                ->orderBy('created_at', 'desc')
+                ->first();
+            
+            if (!$lastEntry || $now->diffInDays($lastEntry->created_at) > 7) {
+                $daysSinceLastEntry = $lastEntry ? $now->diffInDays($lastEntry->created_at) : null;
+                
+                $alerts[] = [
+                    'client_id' => $client->id,
+                    'client_name' => $client->user->name,
+                    'days_since_last_entry' => $daysSinceLastEntry ?? 'No entries',
+                    'stage' => $client->stage,
+                    'alert_level' => $daysSinceLastEntry > 14 ? 'high' : 'medium'
+                ];
+            }
+        }
+        
+        return $alerts;
+    }
 
     /**
      * @inheritdoc

@@ -2,18 +2,21 @@
 
 namespace App\Providers;
 
+use App\Domain\Entities\CaseManager;
 use App\Domain\Entities\Client;
 use App\Domain\Entities\DiaryCard;
 use App\Domain\Entities\Organization;
 use App\Domain\Entities\OrganizationAdmin;
 use App\Domain\Entities\Therapist;
 use App\Domain\Entities\User;
+use App\Domain\Repositories\Interfaces\CaseManagerRepositoryInterface;
 use App\Domain\Repositories\Interfaces\ClientRepositoryInterface;
 use App\Domain\Repositories\Interfaces\DiaryCardRepositoryInterface;
 use App\Domain\Repositories\Interfaces\OrganizationAdminRepositoryInterface;
 use App\Domain\Repositories\Interfaces\OrganizationRepositoryInterface;
 use App\Domain\Repositories\Interfaces\TherapistRepositoryInterface;
 use App\Domain\Repositories\Interfaces\UserRepositoryInterface;
+use App\Infrastructure\Persistence\Repositories\CaseManagerRepository;
 use App\Infrastructure\Persistence\Repositories\ClientRepository;
 use App\Infrastructure\Persistence\Repositories\DiaryCardRepository;
 use App\Infrastructure\Persistence\Repositories\OrganizationAdminRepository;
@@ -51,6 +54,10 @@ class RepositoryServiceProvider extends ServiceProvider
 
         $this->app->bind(OrganizationAdminRepositoryInterface::class, function ($app) {
             return new OrganizationAdminRepository(new OrganizationAdmin());
+        });
+
+        $this->app->bind(CaseManagerRepositoryInterface::class, function ($app) {
+            return new CaseManagerRepository(new CaseManager());
         });
     }
 

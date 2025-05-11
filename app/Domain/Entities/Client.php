@@ -19,6 +19,9 @@ class Client extends Model
     protected $fillable = [
         'user_id',
         'therapist_id',
+        'case_manager_id',
+        'stage',
+        'status',
     ];
 
     /**
@@ -35,6 +38,14 @@ class Client extends Model
     public function therapist(): BelongsTo
     {
         return $this->belongsTo(Therapist::class);
+    }
+    
+    /**
+     * Get the case manager that oversees the client.
+     */
+    public function caseManager(): BelongsTo
+    {
+        return $this->belongsTo(CaseManager::class);
     }
 
     /**

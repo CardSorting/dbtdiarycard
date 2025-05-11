@@ -9,6 +9,65 @@ use App\Domain\Enums\DayOfWeek;
 interface DiaryCardRepositoryInterface extends RepositoryInterface
 {
     /**
+     * Count diary cards by case manager ID.
+     *
+     * @param int $caseManagerId
+     * @return int
+     */
+    public function countByCaseManager(int $caseManagerId): int;
+    
+    /**
+     * Get diary card completion rate by case manager ID.
+     *
+     * @param int $caseManagerId
+     * @return float
+     */
+    public function getCompletionRateByCaseManager(int $caseManagerId): float;
+    
+    /**
+     * Find diary cards by a case manager ID.
+     *
+     * @param int $caseManagerId
+     * @param array $orderBy
+     * @param int|null $limit
+     * @return mixed
+     */
+    public function findByCaseManager(int $caseManagerId, array $orderBy = [], int $limit = null);
+    
+    /**
+     * Get completion rate by client for a case manager.
+     *
+     * @param int $caseManagerId
+     * @return array
+     */
+    public function getCompletionRateByClientForCaseManager(int $caseManagerId): array;
+    
+    /**
+     * Get weekly completion trend by case manager.
+     *
+     * @param int $caseManagerId
+     * @param int $weeks
+     * @return array
+     */
+    public function getWeeklyCompletionTrendByCaseManager(int $caseManagerId, int $weeks): array;
+    
+    /**
+     * Get completion rate by client stage for a case manager.
+     *
+     * @param int $caseManagerId
+     * @return array
+     */
+    public function getCompletionRateByClientStageByCaseManager(int $caseManagerId): array;
+    
+    /**
+     * Get compliance alerts by case manager.
+     *
+     * @param int $caseManagerId
+     * @return array
+     */
+    public function getComplianceAlertsByCaseManager(int $caseManagerId): array;
+    
+    /**
      * Find a diary card by client id and week start date.
      *
      * @param string $clientId

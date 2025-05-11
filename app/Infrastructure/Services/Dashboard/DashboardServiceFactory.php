@@ -23,6 +23,7 @@ class DashboardServiceFactory
         UserRole::Enterprise->value => EnterpriseDashboardService::class,
         UserRole::OrganizationAdmin->value => OrganizationAdminDashboardService::class,
         UserRole::Therapist->value => TherapistDashboardService::class,
+        UserRole::CaseManager->value => CaseManagerDashboardService::class,
         UserRole::PeerMentor->value => PeerMentorDashboardService::class,
         UserRole::Client->value => ClientDashboardService::class,
     ];
