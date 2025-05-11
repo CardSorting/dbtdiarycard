@@ -90,18 +90,48 @@ class CaseManagerRepository extends BaseRepository implements CaseManagerReposit
      */
     public function getStageProgressionsByCaseManager(int $caseManagerId, Carbon $startDate): array
     {
-        // Placeholder implementation
-        // This would typically query a table that tracks client stage changes
+        // Query for client stage changes within the given time period
+        $stageChangeEvents = \DB::table('client_stage_changes')
+            ->join('clients', 'client_stage_changes.client_id', '=', 'clients.id')
+            ->join('users', 'clients.user_id', '=', 'users.id')
+            ->where('clients.case_manager_id', $caseManagerId)
+            ->where('client_stage_changes.created_at', '>=', $startDate)
+            ->select(
+                'client_stage_changes.id',
+                'client_stage_changes.client_id',
+                'users.name as client_name',
+                'client_stage_changes.from_stage',
+                'client_stage_changes.to_stage',
+                'client_stage_changes.created_at as date'
+            )
+            ->orderBy('client_stage_changes.created_at', 'desc')
+            ->get();
+        
+        // Group by from_stage and to_stage to get counts
+        $progressions = [];
+        foreach ($stageChangeEvents as $change) {
+            $key = $change->from_stage . '_to_' . $change->to_stage;
+            if (!isset($progressions[$key])) {
+                $progressions[$key] = [
+                    'from_stage' => $change->from_stage,
+                    'to_stage' => $change->to_stage,
+                    'count' => 0
+                ];
+            }
+            $progressions[$key]['count']++;
+        }
         
         return [
-            'progressions' => [
-                ['from_stage' => 'Initial', 'to_stage' => 'Intermediate', 'count' => 5],
-                ['from_stage' => 'Intermediate', 'to_stage' => 'Advanced', 'count' => 3],
-            ],
-            'clients' => [
-                ['client_id' => 1, 'client_name' => 'Jane Doe', 'from_stage' => 'Initial', 'to_stage' => 'Intermediate', 'date' => '2025-04-15'],
-                ['client_id' => 2, 'client_name' => 'John Smith', 'from_stage' => 'Intermediate', 'to_stage' => 'Advanced', 'date' => '2025-04-20'],
-            ]
+            'progressions' => array_values($progressions),
+            'clients' => $stageChangeEvents->map(function ($change) {
+                return [
+                    'client_id' => $change->client_id,
+                    'client_name' => $change->client_name,
+                    'from_stage' => $change->from_stage,
+                    'to_stage' => $change->to_stage,
+                    'date' => $change->date->format('Y-m-d')
+                ];
+            })->toArray()
         ];
     }
     
@@ -110,10 +140,29 @@ class CaseManagerRepository extends BaseRepository implements CaseManagerReposit
      */
     public function getAverageTreatmentDurationByCaseManager(int $caseManagerId): int
     {
-        // Placeholder implementation
-        // This would typically calculate the average duration between client start and end dates
+        // Calculate average duration between start_date and either end_date or current date
+        $now = Carbon::now();
         
-        return 120; // Days
+        $clients = \App\Domain\Entities\Client::where('case_manager_id', $caseManagerId)
+            ->whereNotNull('start_date')
+            ->get();
+            
+        if ($clients->isEmpty()) {
+            return 0;
+        }
+        
+        $totalDays = 0;
+        $clientCount = 0;
+        
+        foreach ($clients as $client) {
+            $endDate = $client->end_date ? Carbon::parse($client->end_date) : $now;
+            $startDate = Carbon::parse($client->start_date);
+            
+            $totalDays += $startDate->diffInDays($endDate);
+            $clientCount++;
+        }
+        
+        return $clientCount > 0 ? (int)($totalDays / $clientCount) : 0;
     }
     
     /**
@@ -121,14 +170,40 @@ class CaseManagerRepository extends BaseRepository implements CaseManagerReposit
      */
     public function getProgressByStageForCaseManager(int $caseManagerId): array
     {
-        // Placeholder implementation
-        // This would typically aggregate client progress data by stage
+        // Group clients by stage and calculate average progress
+        $clientsByStage = \App\Domain\Entities\Client::where('case_manager_id', $caseManagerId)
+            ->get()
+            ->groupBy('stage');
         
-        return [
-            'Initial' => ['clients' => 8, 'avg_progress' => 0.3],
-            'Intermediate' => ['clients' => 12, 'avg_progress' => 0.6],
-            'Advanced' => ['clients' => 5, 'avg_progress' => 0.85],
-        ];
+        $result = [];
+        
+        foreach ($clientsByStage as $stage => $clients) {
+            // Calculate average progress for this stage using assessment data
+            $totalProgress = 0;
+            $validClientCount = 0;
+            
+            foreach ($clients as $client) {
+                // Get latest assessment for this client
+                $latestAssessment = \DB::table('client_assessments')
+                    ->where('client_id', $client->id)
+                    ->orderBy('created_at', 'desc')
+                    ->first();
+                
+                if ($latestAssessment && isset($latestAssessment->progress_score)) {
+                    $totalProgress += $latestAssessment->progress_score;
+                    $validClientCount++;
+                }
+            }
+            
+            $avgProgress = $validClientCount > 0 ? $totalProgress / $validClientCount : 0;
+            
+            $result[$stage] = [
+                'clients' => count($clients),
+                'avg_progress' => round($avgProgress, 2)
+            ];
+        }
+        
+        return $result;
     }
     
     /**
@@ -188,13 +263,30 @@ class CaseManagerRepository extends BaseRepository implements CaseManagerReposit
      */
     public function getRecentStageChangesByCaseManager(int $caseManagerId, int $limit = 10): array
     {
-        // Placeholder implementation
-        // This would typically query a table that tracks client stage changes
-        
-        return [
-            ['client_id' => 1, 'client_name' => 'Jane Doe', 'from_stage' => 'Initial', 'to_stage' => 'Intermediate', 'date' => '2025-05-01'],
-            ['client_id' => 2, 'client_name' => 'John Smith', 'from_stage' => 'Intermediate', 'to_stage' => 'Advanced', 'date' => '2025-05-03'],
-            ['client_id' => 3, 'client_name' => 'Bob Johnson', 'from_stage' => 'Initial', 'to_stage' => 'Intermediate', 'date' => '2025-05-05'],
-        ];
+        // Get recent stage changes for clients under this case manager
+        return \DB::table('client_stage_changes')
+            ->join('clients', 'client_stage_changes.client_id', '=', 'clients.id')
+            ->join('users', 'clients.user_id', '=', 'users.id')
+            ->where('clients.case_manager_id', $caseManagerId)
+            ->select(
+                'client_stage_changes.client_id',
+                'users.name as client_name',
+                'client_stage_changes.from_stage',
+                'client_stage_changes.to_stage',
+                'client_stage_changes.created_at as date'
+            )
+            ->orderBy('client_stage_changes.created_at', 'desc')
+            ->limit($limit)
+            ->get()
+            ->map(function ($change) {
+                return [
+                    'client_id' => $change->client_id,
+                    'client_name' => $change->client_name,
+                    'from_stage' => $change->from_stage,
+                    'to_stage' => $change->to_stage,
+                    'date' => $change->date->format('Y-m-d')
+                ];
+            })
+            ->toArray();
     }
 }

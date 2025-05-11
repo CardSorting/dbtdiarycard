@@ -74,29 +74,40 @@ class DiaryCardRepository extends BaseRepository implements DiaryCardRepositoryI
      */
     public function getCompletionRateByClientForCaseManager(int $caseManagerId): array
     {
-        $result = [];
-        
-        // Get all clients for this case manager
-        $clients = \App\Domain\Entities\Client::where('case_manager_id', $caseManagerId)->get();
-        
-        foreach ($clients as $client) {
-            $totalCards = $this->model->where('client_id', $client->id)->count();
-            $completedCards = $this->model->where('client_id', $client->id)
-                ->where('is_completed', true)
-                ->count();
+        // Get client diary card completion data with a single efficient query
+        $results = \DB::table('clients')
+            ->join('users', 'clients.user_id', '=', 'users.id')
+            ->leftJoin(\DB::raw('(
+                SELECT 
+                    client_id, 
+                    COUNT(*) as total_cards,
+                    SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) as completed_cards
+                FROM diary_cards
+                GROUP BY client_id
+            ) as dc'), 'clients.id', '=', 'dc.client_id')
+            ->where('clients.case_manager_id', $caseManagerId)
+            ->select(
+                'clients.id as client_id',
+                'users.name as client_name',
+                \DB::raw('COALESCE(dc.total_cards, 0) as total_cards'),
+                \DB::raw('COALESCE(dc.completed_cards, 0) as completed_cards'),
+                \DB::raw('CASE WHEN COALESCE(dc.total_cards, 0) > 0 
+                          THEN COALESCE(dc.completed_cards, 0) / COALESCE(dc.total_cards, 0)
+                          ELSE 0 END as completion_rate')
+            )
+            ->get()
+            ->map(function($item) {
+                return [
+                    'client_id' => $item->client_id,
+                    'client_name' => $item->client_name,
+                    'total_cards' => (int)$item->total_cards,
+                    'completed_cards' => (int)$item->completed_cards,
+                    'completion_rate' => (float)$item->completion_rate
+                ];
+            })
+            ->toArray();
             
-            $rate = $totalCards > 0 ? $completedCards / $totalCards : 0;
-            
-            $result[] = [
-                'client_id' => $client->id,
-                'client_name' => $client->user->name,
-                'completion_rate' => $rate,
-                'total_cards' => $totalCards,
-                'completed_cards' => $completedCards
-            ];
-        }
-        
-        return $result;
+        return $results;
     }
     
     /**
@@ -107,32 +118,50 @@ class DiaryCardRepository extends BaseRepository implements DiaryCardRepositoryI
         $result = [];
         $now = \Carbon\Carbon::now();
         
-        // Calculate completion rate for each of the past N weeks
+        // Using a single query to get all weeks data at once is more efficient
+        $weekData = [];
+        $startDate = $now->copy()->subWeeks($weeks)->startOfWeek();
+        
+        // Build query to get aggregated weekly data
+        $weeklyStats = \DB::table('diary_cards')
+            ->join('clients', 'diary_cards.client_id', '=', 'clients.id')
+            ->where('clients.case_manager_id', $caseManagerId)
+            ->where('diary_cards.created_at', '>=', $startDate)
+            ->select(
+                \DB::raw('DATE_FORMAT(diary_cards.created_at, "%Y-%u") as week_key'),
+                \DB::raw('MIN(DATE(diary_cards.created_at)) as week_start'),
+                \DB::raw('COUNT(*) as total_cards'),
+                \DB::raw('SUM(IF(diary_cards.is_completed = 1, 1, 0)) as completed_cards')
+            )
+            ->groupBy('week_key')
+            ->orderBy('week_key', 'desc')
+            ->get();
+            
+        // Convert to associative array by week
+        foreach ($weeklyStats as $stat) {
+            $weekData[$stat->week_key] = [
+                'week' => $stat->week_start,
+                'total_cards' => $stat->total_cards,
+                'completed_cards' => $stat->completed_cards,
+                'completion_rate' => $stat->total_cards > 0 ? $stat->completed_cards / $stat->total_cards : 0
+            ];
+        }
+        
+        // Fill in gaps and ensure all weeks are represented
         for ($i = 0; $i < $weeks; $i++) {
             $weekStart = $now->copy()->subWeeks($i)->startOfWeek();
-            $weekEnd = $weekStart->copy()->endOfWeek();
+            $weekKey = $weekStart->format('Y-W');
             
-            $totalCards = $this->model->whereHas('client', function ($query) use ($caseManagerId) {
-                $query->where('case_manager_id', $caseManagerId);
-            })
-            ->whereBetween('created_at', [$weekStart, $weekEnd])
-            ->count();
-            
-            $completedCards = $this->model->whereHas('client', function ($query) use ($caseManagerId) {
-                $query->where('case_manager_id', $caseManagerId);
-            })
-            ->whereBetween('created_at', [$weekStart, $weekEnd])
-            ->where('is_completed', true)
-            ->count();
-            
-            $rate = $totalCards > 0 ? $completedCards / $totalCards : 0;
-            
-            $result[] = [
-                'week' => $weekStart->format('Y-m-d'),
-                'completion_rate' => $rate,
-                'total_cards' => $totalCards,
-                'completed_cards' => $completedCards
-            ];
+            if (isset($weekData[$weekKey])) {
+                $result[] = $weekData[$weekKey];
+            } else {
+                $result[] = [
+                    'week' => $weekStart->format('Y-m-d'),
+                    'completion_rate' => 0,
+                    'total_cards' => 0,
+                    'completed_cards' => 0
+                ];
+            }
         }
         
         return $result;
@@ -143,28 +172,36 @@ class DiaryCardRepository extends BaseRepository implements DiaryCardRepositoryI
      */
     public function getCompletionRateByClientStageByCaseManager(int $caseManagerId): array
     {
+        // More efficient query using a single DB query with joins and aggregation
+        $stageStats = \DB::table('clients')
+            ->leftJoin(\DB::raw('(
+                SELECT 
+                    diary_cards.client_id,
+                    COUNT(*) as total_cards,
+                    SUM(CASE WHEN diary_cards.is_completed = 1 THEN 1 ELSE 0 END) as completed_cards
+                FROM diary_cards
+                GROUP BY diary_cards.client_id
+            ) as dc'), 'clients.id', '=', 'dc.client_id')
+            ->where('clients.case_manager_id', $caseManagerId)
+            ->select(
+                'clients.stage',
+                \DB::raw('COUNT(clients.id) as client_count'),
+                \DB::raw('SUM(COALESCE(dc.total_cards, 0)) as total_cards'),
+                \DB::raw('SUM(COALESCE(dc.completed_cards, 0)) as completed_cards')
+            )
+            ->groupBy('clients.stage')
+            ->get();
+            
         $result = [];
         
-        // Get all clients for this case manager, grouped by stage
-        $clientsByStage = \App\Domain\Entities\Client::where('case_manager_id', $caseManagerId)
-            ->get()
-            ->groupBy('stage');
-        
-        foreach ($clientsByStage as $stage => $clients) {
-            $clientIds = $clients->pluck('id')->toArray();
+        foreach ($stageStats as $stat) {
+            $rate = $stat->total_cards > 0 ? $stat->completed_cards / $stat->total_cards : 0;
             
-            $totalCards = $this->model->whereIn('client_id', $clientIds)->count();
-            $completedCards = $this->model->whereIn('client_id', $clientIds)
-                ->where('is_completed', true)
-                ->count();
-            
-            $rate = $totalCards > 0 ? $completedCards / $totalCards : 0;
-            
-            $result[$stage] = [
+            $result[$stat->stage] = [
                 'completion_rate' => $rate,
-                'client_count' => count($clients),
-                'total_cards' => $totalCards,
-                'completed_cards' => $completedCards
+                'client_count' => $stat->client_count,
+                'total_cards' => $stat->total_cards,
+                'completed_cards' => $stat->completed_cards
             ];
         }
         
@@ -176,33 +213,46 @@ class DiaryCardRepository extends BaseRepository implements DiaryCardRepositoryI
      */
     public function getComplianceAlertsByCaseManager(int $caseManagerId): array
     {
-        $alerts = [];
         $now = \Carbon\Carbon::now();
+        $alertThreshold = $now->copy()->subDays(7);
+        $highAlertThreshold = $now->copy()->subDays(14);
         
-        // Get clients who haven't completed a diary card in the last 7 days
-        $clients = \App\Domain\Entities\Client::where('case_manager_id', $caseManagerId)
-            ->where('status', 'active')
-            ->get();
+        // More efficient approach using subqueries and joins
+        $alerts = \DB::select("
+            SELECT 
+                c.id as client_id,
+                u.name as client_name,
+                c.stage,
+                CASE 
+                    WHEN d.last_entry IS NULL THEN 'No entries'
+                    ELSE DATEDIFF(NOW(), d.last_entry)
+                END as days_since_last_entry,
+                CASE 
+                    WHEN d.last_entry IS NULL OR d.last_entry < ? THEN 'high'
+                    WHEN d.last_entry < ? THEN 'medium'
+                    ELSE 'low'
+                END as alert_level
+            FROM clients c
+            JOIN users u ON c.user_id = u.id
+            LEFT JOIN (
+                SELECT 
+                    client_id, 
+                    MAX(created_at) as last_entry
+                FROM diary_cards
+                GROUP BY client_id
+            ) d ON c.id = d.client_id
+            WHERE c.case_manager_id = ?
+            AND c.status = 'active'
+            AND (d.last_entry IS NULL OR d.last_entry < ?)
+            ORDER BY 
+                CASE WHEN d.last_entry IS NULL THEN 1 ELSE 0 END DESC,
+                d.last_entry ASC
+        ", [$highAlertThreshold, $alertThreshold, $caseManagerId, $alertThreshold]);
         
-        foreach ($clients as $client) {
-            $lastEntry = $this->model->where('client_id', $client->id)
-                ->orderBy('created_at', 'desc')
-                ->first();
-            
-            if (!$lastEntry || $now->diffInDays($lastEntry->created_at) > 7) {
-                $daysSinceLastEntry = $lastEntry ? $now->diffInDays($lastEntry->created_at) : null;
-                
-                $alerts[] = [
-                    'client_id' => $client->id,
-                    'client_name' => $client->user->name,
-                    'days_since_last_entry' => $daysSinceLastEntry ?? 'No entries',
-                    'stage' => $client->stage,
-                    'alert_level' => $daysSinceLastEntry > 14 ? 'high' : 'medium'
-                ];
-            }
-        }
-        
-        return $alerts;
+        // Convert stdClass objects to arrays
+        return array_map(function($alert) {
+            return (array) $alert;
+        }, $alerts);
     }
 
     /**
