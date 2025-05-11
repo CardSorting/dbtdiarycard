@@ -12,9 +12,11 @@ use App\Domain\Entities\User;
 use App\Domain\Repositories\Interfaces\CaseManagerRepositoryInterface;
 use App\Domain\Repositories\Interfaces\ClientRepositoryInterface;
 use App\Domain\Repositories\Interfaces\DiaryCardRepositoryInterface;
+use App\Domain\Entities\TimeEntry;
 use App\Domain\Repositories\Interfaces\OrganizationAdminRepositoryInterface;
 use App\Domain\Repositories\Interfaces\OrganizationRepositoryInterface;
 use App\Domain\Repositories\Interfaces\TherapistRepositoryInterface;
+use App\Domain\Repositories\Interfaces\TimeEntryRepositoryInterface;
 use App\Domain\Repositories\Interfaces\UserRepositoryInterface;
 use App\Infrastructure\Persistence\Repositories\CaseManagerRepository;
 use App\Infrastructure\Persistence\Repositories\ClientRepository;
@@ -22,6 +24,7 @@ use App\Infrastructure\Persistence\Repositories\DiaryCardRepository;
 use App\Infrastructure\Persistence\Repositories\OrganizationAdminRepository;
 use App\Infrastructure\Persistence\Repositories\OrganizationRepository;
 use App\Infrastructure\Persistence\Repositories\TherapistRepository;
+use App\Infrastructure\Persistence\Repositories\TimeEntryRepository;
 use App\Infrastructure\Persistence\Repositories\UserRepository;
 use Illuminate\Support\ServiceProvider;
 
@@ -58,6 +61,10 @@ class RepositoryServiceProvider extends ServiceProvider
 
         $this->app->bind(CaseManagerRepositoryInterface::class, function ($app) {
             return new CaseManagerRepository(new CaseManager());
+        });
+        
+        $this->app->bind(TimeEntryRepositoryInterface::class, function ($app) {
+            return new TimeEntryRepository();
         });
     }
 

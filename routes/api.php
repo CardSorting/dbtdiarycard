@@ -22,6 +22,19 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 // API V1 Routes
 Route::prefix('v1')->group(function () {
+
+    // Time Clock Routes
+    Route::prefix('time-clock')->middleware('auth:sanctum')->group(function () {
+        Route::get('/status', [App\Http\Controllers\Api\V1\TimeClockController::class, 'status']);
+        Route::post('/clock-in', [App\Http\Controllers\Api\V1\TimeClockController::class, 'clockIn']);
+        Route::post('/clock-out', [App\Http\Controllers\Api\V1\TimeClockController::class, 'clockOut']);
+        Route::post('/break/start', [App\Http\Controllers\Api\V1\TimeClockController::class, 'startBreak']);
+        Route::post('/break/end', [App\Http\Controllers\Api\V1\TimeClockController::class, 'endBreak']);
+        Route::post('/approve', [App\Http\Controllers\Api\V1\TimeClockController::class, 'approveTimeEntry']);
+        Route::post('/reject', [App\Http\Controllers\Api\V1\TimeClockController::class, 'rejectTimeEntry']);
+        Route::get('/entries', [App\Http\Controllers\Api\V1\TimeClockController::class, 'getTimeEntries']);
+    });
+    
     // Diary Card Routes
     Route::prefix('diary-cards')->group(function () {
         Route::get('/', [DiaryCardController::class, 'index']);

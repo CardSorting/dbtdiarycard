@@ -57,4 +57,9 @@ enum Permission: string
     // Peer mentor coordination permissions
     case ManagePeerMentors = 'manage_peer_mentors';
     case ManageMentorSchedules = 'manage_mentor_schedules';
+    
+    // Time clock permissions
+    case ManageTimeEntries = 'manage_time_entries';
+    case ViewTimeEntries = 'view_time_entries';
+    case ManageOwnTimeEntries = 'manage_own_time_entries';
 }
