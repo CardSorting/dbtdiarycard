@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Domain\Entities\Client;
 
 class PeerMentor extends Model
 {
@@ -94,5 +95,16 @@ class PeerMentor extends Model
     public function admissionInventories(): HasMany
     {
         return $this->hasMany(AdmissionInventory::class, 'created_by_id');
+    }
+    
+    /**
+     * Get the clients associated with this peer mentor through their organization.
+     */
+    public function clients()
+    {
+        // Get clients that belong to the same organization as the peer mentor
+        return Client::whereHas('therapist', function($query) {
+            $query->where('organization_id', $this->organization_id);
+        });
     }
 }
