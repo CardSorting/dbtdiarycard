@@ -103,7 +103,6 @@
                 <!-- User Type Tabs -->
                 <div class="flex flex-wrap justify-center mb-12">
                     <nav class="flex space-x-4 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg">
-                        <a href="{{ route('plans.index', ['type' => 'client']) }}" class="px-4 py-2 rounded-md text-sm font-medium {{ $type === 'client' ? 'bg-white dark:bg-gray-700 shadow text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300' }}">For Clients</a>
                         <a href="{{ route('plans.index', ['type' => 'therapist']) }}" class="px-4 py-2 rounded-md text-sm font-medium {{ $type === 'therapist' ? 'bg-white dark:bg-gray-700 shadow text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300' }}">For Therapists</a>
                         <a href="{{ route('plans.index', ['type' => 'organization']) }}" class="px-4 py-2 rounded-md text-sm font-medium {{ $type === 'organization' ? 'bg-white dark:bg-gray-700 shadow text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300' }}">For Organizations</a>
                     </nav>
@@ -126,61 +125,7 @@
                             flex-grow: 1;
                         }
                     </style>
-                    @if($type === 'client' || $type === 'all')
-                        <!-- Client Basic Plan -->
-                        <div class="plan-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-xl border-2 border-primary-500 dark:border-primary-400 transform scale-105 transition-transform hover:-translate-y-1">
-                            <div class="bg-primary-500 dark:bg-primary-600 py-2">
-                                <p class="text-center text-sm font-medium text-white uppercase tracking-wide">Recommended</p>
-                            </div>
-                            <div class="px-6 py-8">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Basic</h3>
-                                <div class="mt-4 flex items-baseline">
-                                    <span class="text-5xl font-extrabold tracking-tight text-gray-900 dark:text-white">$9</span>
-                                    <span class="ml-1 text-xl font-semibold text-gray-500 dark:text-gray-400">/month</span>
-                                </div>
-                                <p class="mt-5 text-gray-500 dark:text-gray-400">Perfect for individuals seeking DBT therapy support.</p>
-                            </div>
-                            <div class="px-6 pt-6 pb-8">
-                                <ul role="list" class="mt-6 space-y-4 features-list">
-                                    <li class="flex space-x-3">
-                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">Daily emotion & urge tracking</span>
-                                    </li>
-                                    <li class="flex space-x-3">
-                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">Skills practice recording</span>
-                                    </li>
-                                    <li class="flex space-x-3">
-                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">Personal progress insights</span>
-                                    </li>
-                                    <li class="flex space-x-3">
-                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">Basic analytics</span>
-                                    </li>
-                                    <li class="flex space-x-3">
-                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">Priority support</span>
-                                    </li>
-                                </ul>
-                                <div class="mt-8">
-                                    <a href="{{ route('register.with.role', ['role' => 'client']) }}" class="block w-full bg-primary-600 hover:bg-primary-700 text-white text-center px-4 py-2 rounded-md text-sm font-medium">
-                                        Start 14-day free trial
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
+                    <!-- Client plan removed - clients are now added by providers only -->
 
                     @if($type === 'therapist' || $type === 'all')
                         <!-- Therapist Pro Plan -->
@@ -218,6 +163,12 @@
                                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
                                         </svg>
                                         <span class="text-sm text-gray-500 dark:text-gray-400">Custom diary card creation</span>
+                                    </li>
+                                    <li class="flex space-x-3">
+                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">Priority technical support</span>
                                     </li>
                                 </ul>
                                 <div class="mt-8">
@@ -303,7 +254,7 @@
                     </div>
                     <div class="flex space-x-4">
                         <a href="{{ route('register') }}" class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-md shadow-sm text-sm font-medium">
-                            Sign Up Now
+                            Sign Up For Providers
                         </a>
                         <a href="/#how-it-works" class="px-5 py-2.5 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 rounded-md shadow-sm text-sm font-medium">
                             Learn More
