@@ -86,8 +86,8 @@
                                     </a>
 
                                     @if (Route::has('register'))
-                                        <a href="{{ route('register') }}" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-150 ease-in-out shadow-sm">
-                                            Start Free Trial
+                                        <a href="{{ route('plans.index') }}" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors duration-150 ease-in-out shadow-sm">
+                                            Sign Up
                                         </a>
                                     @endif
                                 @endauth
@@ -123,9 +123,30 @@
                         The comprehensive digital platform for therapists and clients to track emotions, urges, skills, and behaviors in Dialectical Behavior Therapy.
                     </p>
                     <div class="flex flex-col sm:flex-row gap-4">
-                        <a href="{{ Route::has('register') ? route('register') : '#' }}" class="inline-block bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-md text-base font-medium text-center shadow-md hover:shadow-lg transition-all duration-200 ease-in-out">
-                            Start 14-Day Free Trial
-                        </a>
+                        <div x-data="{ open: false }" class="relative">
+                            <button @click="open = !open" @click.away="open = false" class="inline-block bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-md text-base font-medium text-center shadow-md hover:shadow-lg transition-all duration-200 ease-in-out flex items-center">
+                                Start 14-Day Free Trial
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                            <div x-show="open" class="absolute left-0 mt-2 w-64 rounded-md shadow-lg bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 z-50" style="display: none;">
+                                <div class="py-1" role="menu" aria-orientation="vertical">
+                                    <a href="{{ Route::has('register') ? route('register.with.role', ['role' => 'client']) : '#' }}" class="block px-4 py-3 text-sm hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem">
+                                        <div class="font-medium text-gray-900 dark:text-white">Join as a Client</div>
+                                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Track your emotions, skills use, and progress in DBT therapy</div>
+                                    </a>
+                                    <a href="{{ Route::has('register') ? route('register.with.role', ['role' => 'organization_admin']) : '#' }}" class="block px-4 py-3 text-sm hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem">
+                                        <div class="font-medium text-gray-900 dark:text-white">Register an Organization</div>
+                                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Set up your clinic or treatment center with multiple therapists</div>
+                                    </a>
+                                    <a href="{{ Route::has('register') ? route('register.with.role', ['role' => 'therapist']) : '#' }}" class="block px-4 py-3 text-sm hover:bg-gray-100 dark:hover:bg-gray-700" role="menuitem">
+                                        <div class="font-medium text-gray-900 dark:text-white">Sign up as a Therapist</div>
+                                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Track and monitor your clients' DBT progress</div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
                         <a href="#demo" class="inline-flex items-center justify-center border border-gray-300 dark:border-gray-600 hover:border-primary-500 dark:hover:border-primary-500 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 px-6 py-3 rounded-md text-base font-medium transition-colors duration-150 ease-in-out">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
