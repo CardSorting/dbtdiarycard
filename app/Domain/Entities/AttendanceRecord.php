@@ -19,6 +19,7 @@ class AttendanceRecord extends Model
     protected $fillable = [
         'client_id',
         'recorded_by_id',
+        'class_instance_id',
         'start_time',
         'end_time',
         'activity_type',
@@ -51,6 +52,14 @@ class AttendanceRecord extends Model
     public function recordedBy(): BelongsTo
     {
         return $this->belongsTo(PeerMentor::class, 'recorded_by_id');
+    }
+    
+    /**
+     * Get the class instance this attendance record is for.
+     */
+    public function classInstance(): BelongsTo
+    {
+        return $this->belongsTo(ClassInstance::class);
     }
 
     /**

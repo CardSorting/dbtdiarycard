@@ -79,4 +79,14 @@ Route::prefix('v1')->group(function () {
         Route::get('/', [App\Http\Controllers\Api\V1\ProgressAnalysisDashboardController::class, 'getDashboardData']);
         Route::get('/filter-options', [App\Http\Controllers\Api\V1\ProgressAnalysisDashboardController::class, 'getFilterOptions']);
     });
+    
+    // Class and Attendance Routes
+    Route::prefix('classes')->middleware('auth:sanctum')->group(function () {
+        // Class Schedule Management
+        Route::post('/schedules', [App\Http\Controllers\Api\V1\ClassAttendanceController::class, 'createClassSchedule']);
+        Route::get('/by-gender', [App\Http\Controllers\Api\V1\ClassAttendanceController::class, 'getClassesByGender']);
+        
+        // Attendance Recording
+        Route::post('/attendance', [App\Http\Controllers\Api\V1\ClassAttendanceController::class, 'recordAttendance']);
+    });
 });
