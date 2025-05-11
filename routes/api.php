@@ -63,4 +63,20 @@ Route::prefix('v1')->group(function () {
         Route::post('/assess-diary-card', [App\Http\Controllers\Api\V1\RiskMonitoringController::class, 'assessRiskFromDiaryCard']);
         Route::get('/clients/{clientId}/trend', [App\Http\Controllers\Api\V1\RiskMonitoringController::class, 'getRiskTrend']);
     });
+    
+    // Risk Dashboard Routes
+    Route::prefix('dashboard/risk')->middleware('auth:sanctum')->group(function () {
+        Route::get('/', [App\Http\Controllers\Api\V1\RiskDashboardController::class, 'getDashboard']);
+        Route::get('/high-risk-clients', [App\Http\Controllers\Api\V1\RiskDashboardController::class, 'getHighRiskClients']);
+        Route::get('/critical-assessments', [App\Http\Controllers\Api\V1\RiskDashboardController::class, 'getCriticalRiskAssessments']);
+        Route::get('/recent-alerts', [App\Http\Controllers\Api\V1\RiskDashboardController::class, 'getRecentAlerts']);
+        Route::get('/distribution', [App\Http\Controllers\Api\V1\RiskDashboardController::class, 'getRiskDistribution']);
+        Route::get('/trends', [App\Http\Controllers\Api\V1\RiskDashboardController::class, 'getRiskTrends']);
+    });
+    
+    // Progress Analysis Dashboard Routes
+    Route::prefix('progress-dashboard')->middleware('auth:sanctum')->group(function () {
+        Route::get('/', [App\Http\Controllers\Api\V1\ProgressAnalysisDashboardController::class, 'getDashboardData']);
+        Route::get('/filter-options', [App\Http\Controllers\Api\V1\ProgressAnalysisDashboardController::class, 'getFilterOptions']);
+    });
 });
