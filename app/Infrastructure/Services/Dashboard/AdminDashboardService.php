@@ -2,13 +2,16 @@
 
 namespace App\Infrastructure\Services\Dashboard;
 
+use App\Domain\Entities\DiaryCard;
 use App\Domain\Entities\User;
 use App\Domain\Enums\UserRole;
+use App\Domain\Repositories\Interfaces\DiaryCardRepositoryInterface;
 use App\Domain\Repositories\Interfaces\OrganizationRepositoryInterface;
 use App\Domain\Repositories\Interfaces\TherapistRepositoryInterface;
 use App\Domain\Repositories\Interfaces\ClientRepositoryInterface;
 use App\Domain\Repositories\Interfaces\UserRepositoryInterface;
 use App\Domain\Services\Interfaces\PermissionServiceInterface;
+use Carbon\Carbon;
 
 class AdminDashboardService extends AbstractDashboardService
 {
@@ -33,6 +36,11 @@ class AdminDashboardService extends AbstractDashboardService
     private $userRepository;
     
     /**
+     * @var DiaryCardRepositoryInterface
+     */
+    private $diaryCardRepository;
+    
+    /**
      * AdminDashboardService constructor.
      */
     public function __construct(
@@ -40,13 +48,15 @@ class AdminDashboardService extends AbstractDashboardService
         OrganizationRepositoryInterface $organizationRepository,
         TherapistRepositoryInterface $therapistRepository,
         ClientRepositoryInterface $clientRepository,
-        UserRepositoryInterface $userRepository
+        UserRepositoryInterface $userRepository,
+        DiaryCardRepositoryInterface $diaryCardRepository
     ) {
         parent::__construct($permissionService);
         $this->organizationRepository = $organizationRepository;
         $this->therapistRepository = $therapistRepository;
         $this->clientRepository = $clientRepository;
         $this->userRepository = $userRepository;
+        $this->diaryCardRepository = $diaryCardRepository;
     }
     
     /**
@@ -121,10 +131,48 @@ class AdminDashboardService extends AbstractDashboardService
      */
     private function getDiaryCardStats(): array
     {
+        // Get total diary cards count
+        $totalDiaryCardsCreated = $this->diaryCardRepository->count();
+        
+        // Calculate actual completion rate
+        $completedDiaryCards = $this->diaryCardRepository->count(['status' => 'completed']);
+        $diaryCardCompletionRate = $totalDiaryCardsCreated > 0 ? 
+            round($completedDiaryCards / $totalDiaryCardsCreated, 2) : 0;
+        
+        // Get diary card trends for last 6 months
+        $startDate = Carbon::now()->subMonths(6)->startOfMonth();
+        $endDate = Carbon::now()->endOfMonth();
+        
+        $diaryCardTrends = [];
+        $currentDate = $startDate->copy();
+        
+        // Generate monthly data points
+        while ($currentDate <= $endDate) {
+            $monthStart = $currentDate->copy()->startOfMonth();
+            $monthEnd = $currentDate->copy()->endOfMonth();
+            
+            $monthlyCount = $this->diaryCardRepository->countBetweenDates($monthStart, $monthEnd);
+            $monthlyCompletedCount = $this->diaryCardRepository->countBetweenDates(
+                $monthStart, 
+                $monthEnd, 
+                ['status' => 'completed']
+            );
+            
+            $monthKey = $currentDate->format('Y-m');
+            $diaryCardTrends[$monthKey] = [
+                'total' => $monthlyCount,
+                'completed' => $monthlyCompletedCount,
+                'completion_rate' => $monthlyCount > 0 ? 
+                    round($monthlyCompletedCount / $monthlyCount, 2) : 0,
+            ];
+            
+            $currentDate->addMonth();
+        }
+        
         return [
-            'diaryCardCompletionRate' => 0.75, // Placeholder for actual calculation
-            'totalDiaryCardsCreated' => 1250,  // Placeholder for actual calculation
-            'diaryCardTrends' => [],           // Placeholder for actual data
+            'diaryCardCompletionRate' => $diaryCardCompletionRate,
+            'totalDiaryCardsCreated' => $totalDiaryCardsCreated,
+            'diaryCardTrends' => $diaryCardTrends,
         ];
     }
     
@@ -133,10 +181,41 @@ class AdminDashboardService extends AbstractDashboardService
      */
     private function getRecentActivity(): array
     {
+        // Get recent organizations with their stats
+        $recentOrganizations = $this->organizationRepository->findBy([], ['created_at' => 'DESC'], 5);
+        foreach ($recentOrganizations as &$organization) {
+            $organization->therapist_count = $this->therapistRepository->count(['organization_id' => $organization->id]);
+            $organization->client_count = $this->clientRepository->count(['therapist.organization_id' => $organization->id]);
+        }
+        
+        // Get recent therapists with more details
+        $recentTherapists = $this->therapistRepository->findByWithRelations(
+            [],
+            ['user', 'organization'],
+            ['created_at' => 'DESC'],
+            5
+        );
+        
+        // Get recent clients with more details
+        $recentClients = $this->clientRepository->findByWithRelations(
+            [],
+            ['user', 'therapist.user', 'therapist.organization'],
+            ['created_at' => 'DESC'],
+            5
+        );
+        
+        // Get recently active users (last login)
+        $recentlyActiveUsers = $this->userRepository->findBy(
+            ['last_login_at' => ['$ne' => null]],
+            ['last_login_at' => 'DESC'],
+            5
+        );
+        
         return [
-            'recentOrganizations' => $this->organizationRepository->findBy([], ['created_at' => 'DESC'], 5),
-            'recentTherapists' => $this->therapistRepository->findBy([], ['created_at' => 'DESC'], 5),
-            'recentClients' => $this->clientRepository->findBy([], ['created_at' => 'DESC'], 5),
+            'recentOrganizations' => $recentOrganizations,
+            'recentTherapists' => $recentTherapists,
+            'recentClients' => $recentClients,
+            'recentlyActiveUsers' => $recentlyActiveUsers,
         ];
     }
 }
