@@ -3,6 +3,7 @@
 namespace App\Infrastructure\Services\Dashboard;
 
 use App\Domain\Entities\User;
+use App\Domain\Enums\ClientStageType;
 use App\Domain\Enums\UserRole;
 use App\Domain\Repositories\Interfaces\DiaryCardRepositoryInterface;
 use App\Domain\Repositories\Interfaces\OrganizationRepositoryInterface;
@@ -196,6 +197,30 @@ class EnterpriseDashboardService extends AbstractDashboardService
         // Get client retention data
         $clientRetention = $this->clientRepository->getRetentionRates();
         
+        // Get client exit analysis data
+        $clientExitAnalysis = [
+            'graduationCount' => $this->clientRepository->countByStage(ClientStageType::Graduation),
+            'incidentExitCount' => $this->clientRepository->countByStage(ClientStageType::Incident),
+            'amaExitCount' => $this->clientRepository->countByStage(ClientStageType::AMA),
+            'dischargedCount' => $this->clientRepository->countByStage(ClientStageType::Discharged),
+        ];
+        
+        // Calculate exit reason percentages
+        $totalExits = $clientExitAnalysis['graduationCount'] + 
+                     $clientExitAnalysis['incidentExitCount'] + 
+                     $clientExitAnalysis['amaExitCount'] + 
+                     $clientExitAnalysis['dischargedCount'];
+                     
+        if ($totalExits > 0) {
+            $clientExitAnalysis['graduationRate'] = round(($clientExitAnalysis['graduationCount'] / $totalExits) * 100, 2);
+            $clientExitAnalysis['incidentExitRate'] = round(($clientExitAnalysis['incidentExitCount'] / $totalExits) * 100, 2);
+            $clientExitAnalysis['amaExitRate'] = round(($clientExitAnalysis['amaExitCount'] / $totalExits) * 100, 2);
+            $clientExitAnalysis['dischargedRate'] = round(($clientExitAnalysis['dischargedCount'] / $totalExits) * 100, 2);
+        }
+        
+        // Get trends for each exit reason over time (last 12 months)
+        $clientExitAnalysis['exitTrends'] = $this->clientRepository->getExitTrendsByMonth(12);
+        
         return [
             'totalClients' => $currentCount,
             'activeClients' => $this->clientRepository->count(['status' => 'active']),
@@ -206,6 +231,7 @@ class EnterpriseDashboardService extends AbstractDashboardService
             'clientsByOrganization' => $clientsByOrganization,
             'stageProgressionData' => $stageProgressionData,
             'clientRetention' => $clientRetention,
+            'clientExitAnalysis' => $clientExitAnalysis,
             'averageClientTreatmentDuration' => $this->clientRepository->getAverageTreatmentDuration(),
         ];
     }
