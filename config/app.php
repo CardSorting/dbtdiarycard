@@ -171,6 +171,7 @@ return [
         App\Providers\RepositoryServiceProvider::class,
         App\Providers\DashboardServiceProvider::class,
         App\Providers\RiskMonitoringServiceProvider::class,
+        App\Providers\ProgressAnalysisServiceProvider::class,
     ],
 
 ];
