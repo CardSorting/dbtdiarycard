@@ -1,0 +1,42 @@
+<?php
+
+use App\Http\Controllers\Api\V1\DiaryCardController;
+use App\Http\Controllers\Api\V1\OrganizationController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "api" middleware group. Make something great!
+|
+*/
+
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return $request->user();
+});
+
+// API V1 Routes
+Route::prefix('v1')->group(function () {
+    // Diary Card Routes
+    Route::prefix('diary-cards')->group(function () {
+        Route::get('/', [DiaryCardController::class, 'index']);
+        Route::post('/', [DiaryCardController::class, 'store']);
+        Route::get('/by-client-week', [DiaryCardController::class, 'getByClientAndWeek']);
+        Route::get('/{id}', [DiaryCardController::class, 'show']);
+    });
+    
+    // Organization Routes
+    Route::prefix('organizations')->group(function () {
+        Route::post('/', [OrganizationController::class, 'store']);
+        Route::get('/{id}', [OrganizationController::class, 'show']);
+        Route::get('/{id}/therapists', [OrganizationController::class, 'getTherapists']);
+        Route::get('/{id}/clients', [OrganizationController::class, 'getClients']);
+        Route::post('/admins', [OrganizationController::class, 'createAdmin']);
+        Route::post('/assign-therapist', [OrganizationController::class, 'assignTherapist']);
+    });
+});

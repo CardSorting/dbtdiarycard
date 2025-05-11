@@ -1,0 +1,13 @@
+<?php
+
+namespace App\Domain\Enums;
+
+enum UserRole: string
+{
+    case Admin = 'admin';
+    case Enterprise = 'enterprise';
+    case OrganizationAdmin = 'organization_admin';
+    case Therapist = 'therapist';
+    case PeerMentor = 'peer_mentor';
+    case Client = 'client';
+}
