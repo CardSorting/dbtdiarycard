@@ -86,7 +86,7 @@ class IncidentReport extends Model
     /**
      * Mark this incident as resolved.
      *
-     * @param int $resolvedById
+     * @param int|bigint $resolvedById
      * @return self
      */
     public function resolve(int $resolvedById): self

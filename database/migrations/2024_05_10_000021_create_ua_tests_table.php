@@ -22,7 +22,7 @@ return new class extends Migration
             $table->boolean('refused')->default(false);
             $table->string('sample_temperature')->nullable();
             $table->text('notes')->nullable();
-            $table->uuid('verified_by_id')->nullable();
+            $table->foreignId('verified_by_id')->nullable();
             $table->datetime('verified_at')->nullable();
             $table->timestamps();
 

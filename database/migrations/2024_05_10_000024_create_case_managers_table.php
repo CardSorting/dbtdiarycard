@@ -14,7 +14,11 @@ return new class extends Migration
         Schema::create('case_managers', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->foreignId('organization_id')->nullable()->constrained()->onDelete('set null');
+            $table->uuid('organization_id')->nullable();
+            $table->foreign('organization_id')
+                  ->references('id')
+                  ->on('organizations')
+                  ->onDelete('set null');
             $table->string('specialization')->nullable();
             $table->string('certification')->nullable();
             $table->text('bio')->nullable();

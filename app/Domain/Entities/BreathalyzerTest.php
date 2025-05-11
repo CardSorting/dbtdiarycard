@@ -102,6 +102,9 @@ class BreathalyzerTest extends Model
 
     /**
      * Verify this breathalyzer test.
+     *
+     * @param int|bigint $verifiedById
+     * @return self
      */
     public function verify(int $verifiedById): self
     {

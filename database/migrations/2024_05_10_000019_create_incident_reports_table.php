@@ -22,7 +22,7 @@ return new class extends Migration
             $table->text('action_taken')->nullable();
             $table->text('follow_up_required')->nullable();
             $table->boolean('is_resolved')->default(false);
-            $table->uuid('resolved_by_id')->nullable();
+            $table->foreignId('resolved_by_id')->nullable();
             $table->datetime('resolved_at')->nullable();
             $table->timestamps();
 

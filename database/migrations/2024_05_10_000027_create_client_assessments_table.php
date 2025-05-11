@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('client_assessments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('client_id')->constrained()->onDelete('cascade');
+            $table->uuid('client_id');
+            $table->foreign('client_id')
+                  ->references('id')
+                  ->on('clients')
+                  ->onDelete('cascade');
             $table->string('assessment_type');
             $table->decimal('progress_score', 5, 2);
             $table->jsonb('assessment_data')->nullable();

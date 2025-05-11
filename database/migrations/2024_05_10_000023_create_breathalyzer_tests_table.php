@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('device_calibration_date')->nullable(); 
             $table->boolean('refused')->default(false);
             $table->text('notes')->nullable();
-            $table->uuid('verified_by_id')->nullable();
+            $table->foreignId('verified_by_id')->nullable();
             $table->datetime('verified_at')->nullable();
             $table->timestamps();
 

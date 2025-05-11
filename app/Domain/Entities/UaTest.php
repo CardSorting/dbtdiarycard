@@ -92,6 +92,9 @@ class UaTest extends Model
 
     /**
      * Verify this UA test.
+     *
+     * @param int|bigint $verifiedById
+     * @return self
      */
     public function verify(int $verifiedById): self
     {
