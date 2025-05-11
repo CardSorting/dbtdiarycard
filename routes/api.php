@@ -52,4 +52,15 @@ Route::prefix('v1')->group(function () {
         Route::post('/admins', [OrganizationController::class, 'createAdmin']);
         Route::post('/assign-therapist', [OrganizationController::class, 'assignTherapist']);
     });
+    
+    // Risk Monitoring Routes
+    Route::prefix('risk-monitoring')->middleware('auth:sanctum')->group(function () {
+        Route::get('/clients/{clientId}/assessments', [App\Http\Controllers\Api\V1\RiskMonitoringController::class, 'getClientRiskAssessments']);
+        Route::get('/clients/{clientId}/latest-assessments', [App\Http\Controllers\Api\V1\RiskMonitoringController::class, 'getClientLatestRiskAssessments']);
+        Route::get('/clients/high-risk', [App\Http\Controllers\Api\V1\RiskMonitoringController::class, 'getHighRiskClients']);
+        Route::get('/assessments/critical', [App\Http\Controllers\Api\V1\RiskMonitoringController::class, 'getCriticalRiskAssessments']);
+        Route::patch('/assessments/{assessmentId}/level', [App\Http\Controllers\Api\V1\RiskMonitoringController::class, 'updateRiskLevel']);
+        Route::post('/assess-diary-card', [App\Http\Controllers\Api\V1\RiskMonitoringController::class, 'assessRiskFromDiaryCard']);
+        Route::get('/clients/{clientId}/trend', [App\Http\Controllers\Api\V1\RiskMonitoringController::class, 'getRiskTrend']);
+    });
 });

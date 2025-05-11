@@ -170,6 +170,7 @@ return [
         App\Providers\CqrsServiceProvider::class,
         App\Providers\RepositoryServiceProvider::class,
         App\Providers\DashboardServiceProvider::class,
+        App\Providers\RiskMonitoringServiceProvider::class,
     ],
 
 ];

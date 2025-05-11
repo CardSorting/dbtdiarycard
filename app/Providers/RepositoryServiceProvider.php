@@ -16,6 +16,8 @@ use App\Domain\Entities\TimeEntry;
 use App\Domain\Repositories\Interfaces\OrganizationAdminRepositoryInterface;
 use App\Domain\Repositories\Interfaces\OrganizationRepositoryInterface;
 use App\Domain\Repositories\Interfaces\TherapistRepositoryInterface;
+use App\Domain\Repositories\Interfaces\RiskAlertRepositoryInterface;
+use App\Domain\Repositories\Interfaces\RiskAssessmentRepositoryInterface;
 use App\Domain\Repositories\Interfaces\TimeEntryRepositoryInterface;
 use App\Domain\Repositories\Interfaces\UserRepositoryInterface;
 use App\Infrastructure\Persistence\Repositories\CaseManagerRepository;
@@ -23,6 +25,8 @@ use App\Infrastructure\Persistence\Repositories\ClientRepository;
 use App\Infrastructure\Persistence\Repositories\DiaryCardRepository;
 use App\Infrastructure\Persistence\Repositories\OrganizationAdminRepository;
 use App\Infrastructure\Persistence\Repositories\OrganizationRepository;
+use App\Infrastructure\Persistence\Repositories\RiskAlertRepository;
+use App\Infrastructure\Persistence\Repositories\RiskAssessmentRepository;
 use App\Infrastructure\Persistence\Repositories\TherapistRepository;
 use App\Infrastructure\Persistence\Repositories\TimeEntryRepository;
 use App\Infrastructure\Persistence\Repositories\UserRepository;
@@ -65,6 +69,14 @@ class RepositoryServiceProvider extends ServiceProvider
         
         $this->app->bind(TimeEntryRepositoryInterface::class, function ($app) {
             return new TimeEntryRepository();
+        });
+        
+        $this->app->bind(RiskAssessmentRepositoryInterface::class, function ($app) {
+            return new RiskAssessmentRepository();
+        });
+        
+        $this->app->bind(RiskAlertRepositoryInterface::class, function ($app) {
+            return new RiskAlertRepository();
         });
     }
 
