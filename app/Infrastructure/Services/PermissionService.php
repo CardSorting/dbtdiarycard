@@ -74,6 +74,7 @@ class PermissionService implements PermissionServiceInterface
             UserRole::Therapist->value => $this->getTherapistPermissions(),
             UserRole::CaseManager->value => $this->getCaseManagerPermissions(),
             UserRole::PeerMentor->value => $this->getPeerMentorPermissions(),
+            UserRole::PeerSupervisor->value => $this->getPeerSupervisorPermissions(),
             UserRole::Client->value => $this->getClientPermissions(),
             default => [],
         };
@@ -220,12 +221,33 @@ class PermissionService implements PermissionServiceInterface
         return [
             Permission::ViewClients,
             Permission::ViewClient,
-            Permission::ViewDiaryCards,
+            // Permission::ViewDiaryCards, // Removed diary card access
             Permission::ViewClinicalData,
             Permission::ManageAttendance,
             Permission::ViewAttendance,
             Permission::ManageBehavioralNotes,
             Permission::ViewBehavioralNotes,
+        ];
+    }
+    
+    /**
+     * Get the permissions for the PeerSupervisor role.
+     */
+    private function getPeerSupervisorPermissions(): array
+    {
+        return [
+            // Base permissions (same as PeerMentor)
+            Permission::ViewClients,
+            Permission::ViewClient,
+            Permission::ViewClinicalData,
+            Permission::ManageAttendance,
+            Permission::ViewAttendance,
+            Permission::ManageBehavioralNotes,
+            Permission::ViewBehavioralNotes,
+            
+            // Coordination permissions
+            Permission::ManagePeerMentors,
+            Permission::ManageMentorSchedules,
         ];
     }
     

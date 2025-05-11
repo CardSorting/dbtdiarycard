@@ -20,6 +20,7 @@ class PeerMentor extends Model
     protected $fillable = [
         'user_id',
         'organization_id',
+        'supervisor_id',
         'certification',
         'hire_date',
     ];
@@ -47,6 +48,14 @@ class PeerMentor extends Model
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
+    }
+    
+    /**
+     * Get the peer supervisor that manages this peer mentor.
+     */
+    public function supervisor(): BelongsTo
+    {
+        return $this->belongsTo(PeerSupervisor::class, 'supervisor_id');
     }
 
     /**

@@ -10,5 +10,6 @@ enum UserRole: string
     case Therapist = 'therapist';
     case CaseManager = 'case_manager';
     case PeerMentor = 'peer_mentor';
+    case PeerSupervisor = 'peer_supervisor';
     case Client = 'client';
 }

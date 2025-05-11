@@ -69,6 +69,22 @@ class User extends Authenticatable
     {
         return $this->hasOne(CaseManager::class);
     }
+    
+    /**
+     * Get the peer mentor profile associated with the user.
+     */
+    public function peerMentor(): HasOne
+    {
+        return $this->hasOne(PeerMentor::class);
+    }
+    
+    /**
+     * Get the peer supervisor profile associated with the user.
+     */
+    public function peerSupervisor(): HasOne
+    {
+        return $this->hasOne(PeerSupervisor::class);
+    }
 
     /**
      * Check if the user is an admin.
@@ -100,5 +116,21 @@ class User extends Authenticatable
     public function isCaseManager(): bool
     {
         return $this->role === UserRole::CaseManager;
+    }
+    
+    /**
+     * Check if the user is a peer mentor.
+     */
+    public function isPeerMentor(): bool
+    {
+        return $this->role === UserRole::PeerMentor;
+    }
+    
+    /**
+     * Check if the user is a peer supervisor.
+     */
+    public function isPeerSupervisor(): bool
+    {
+        return $this->role === UserRole::PeerSupervisor;
     }
 }

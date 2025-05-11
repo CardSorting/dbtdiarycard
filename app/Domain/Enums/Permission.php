@@ -53,4 +53,8 @@ enum Permission: string
     
     // Analytics permissions
     case ViewAnalytics = 'view_analytics';
+    
+    // Peer mentor coordination permissions
+    case ManagePeerMentors = 'manage_peer_mentors';
+    case ManageMentorSchedules = 'manage_mentor_schedules';
 }

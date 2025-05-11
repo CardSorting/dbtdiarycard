@@ -102,6 +102,13 @@ class AuthServiceProvider extends ServiceProvider
                 return $user->peerMentor && $user->peerMentor->clients()->where('id', $client->id)->exists();
             }
             
+            // Peer supervisors can view clients in their organization
+            if ($user->role->value === 'peer_supervisor') {
+                return $user->peerSupervisor && 
+                    $client->therapist && 
+                    $client->therapist->organization_id === $user->peerSupervisor->organization_id;
+            }
+            
             // Clients can only view themselves
             if ($user->isClient()) {
                 return $user->client && $user->client->id === $client->id;
@@ -147,6 +154,49 @@ class AuthServiceProvider extends ServiceProvider
                 return $user->peerMentor && 
                     $diaryCard->client && 
                     $user->peerMentor->clients()->where('id', $diaryCard->client_id)->exists();
+            }
+            
+            return false;
+        });
+        
+        // Peer mentor management gates
+        Gate::define('manage_peer_mentors', function (User $user, Organization $organization) {
+            // Admins can manage peer mentors in any organization
+            if ($user->isAdmin()) {
+                return true;
+            }
+            
+            // Organization admins can manage peer mentors in their organization
+            if ($user->role->value === 'organization_admin') {
+                return $user->organizationAdmin && 
+                    $user->organizationAdmin->organization_id === $organization->id;
+            }
+            
+            // Peer supervisors can manage peer mentors in their organization
+            if ($user->role->value === 'peer_supervisor') {
+                return $user->peerSupervisor && 
+                    $user->peerSupervisor->organization_id === $organization->id;
+            }
+            
+            return false;
+        });
+        
+        Gate::define('manage_mentor_schedules', function (User $user, Organization $organization) {
+            // Admins can manage mentor schedules in any organization
+            if ($user->isAdmin()) {
+                return true;
+            }
+            
+            // Organization admins can manage mentor schedules in their organization
+            if ($user->role->value === 'organization_admin') {
+                return $user->organizationAdmin && 
+                    $user->organizationAdmin->organization_id === $organization->id;
+            }
+            
+            // Peer supervisors can manage mentor schedules in their organization
+            if ($user->role->value === 'peer_supervisor') {
+                return $user->peerSupervisor && 
+                    $user->peerSupervisor->organization_id === $organization->id;
             }
             
             return false;
