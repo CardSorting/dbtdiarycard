@@ -12,8 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('peer_mentors', function (Blueprint $table) {
-            $table->foreignUuid('supervisor_id')->nullable()->after('organization_id')
-                  ->references('id')->on('peer_supervisors')->onDelete('set null');
+            $table->uuid('supervisor_id')->nullable()->after('organization_id');
+            
+            $table->foreign('supervisor_id')
+                  ->references('id')
+                  ->on('peer_supervisors')
+                  ->onDelete('set null');
         });
     }
 

@@ -13,11 +13,16 @@ return new class extends Migration
     {
         Schema::create('peer_supervisors', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->constrained()->onDelete('cascade');
-            $table->foreignUuid('organization_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->uuid('organization_id');
             $table->string('certification')->nullable();
             $table->date('hire_date');
             $table->timestamps();
+            
+            $table->foreign('organization_id')
+                  ->references('id')
+                  ->on('organizations')
+                  ->onDelete('cascade');
         });
     }
 
