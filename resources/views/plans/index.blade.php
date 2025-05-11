@@ -111,9 +111,27 @@
 
                 <!-- Plans Grid -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <style>
+                        .plan-card {
+                            height: 100%;
+                            display: flex;
+                            flex-direction: column;
+                        }
+                        .plan-content {
+                            flex-grow: 1;
+                            display: flex;
+                            flex-direction: column;
+                        }
+                        .features-list {
+                            flex-grow: 1;
+                        }
+                    </style>
                     @if($type === 'client' || $type === 'all')
                         <!-- Client Basic Plan -->
-                        <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 transition-transform hover:-translate-y-1">
+                        <div class="plan-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-xl border-2 border-primary-500 dark:border-primary-400 transform scale-105 transition-transform hover:-translate-y-1">
+                            <div class="bg-primary-500 dark:bg-primary-600 py-2">
+                                <p class="text-center text-sm font-medium text-white uppercase tracking-wide">Recommended</p>
+                            </div>
                             <div class="px-6 py-8">
                                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Basic</h3>
                                 <div class="mt-4 flex items-baseline">
@@ -123,7 +141,7 @@
                                 <p class="mt-5 text-gray-500 dark:text-gray-400">Perfect for individuals seeking DBT therapy support.</p>
                             </div>
                             <div class="px-6 pt-6 pb-8">
-                                <ul role="list" class="mt-6 space-y-4">
+                                <ul role="list" class="mt-6 space-y-4 features-list">
                                     <li class="flex space-x-3">
                                         <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
@@ -148,54 +166,6 @@
                                         </svg>
                                         <span class="text-sm text-gray-500 dark:text-gray-400">Basic analytics</span>
                                     </li>
-                                </ul>
-                                <div class="mt-8">
-                                    <a href="{{ route('register.with.role', ['role' => 'client']) }}" class="block w-full bg-primary-600 hover:bg-primary-700 text-white text-center px-4 py-2 rounded-md text-sm font-medium">
-                                        Start 14-day free trial
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Client Premium Plan -->
-                        <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-xl border-2 border-primary-500 dark:border-primary-400 transform scale-105 transition-transform hover:-translate-y-1">
-                            <div class="bg-primary-500 dark:bg-primary-600 py-2">
-                                <p class="text-center text-sm font-medium text-white uppercase tracking-wide">Most Popular</p>
-                            </div>
-                            <div class="px-6 py-8">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Premium</h3>
-                                <div class="mt-4 flex items-baseline">
-                                    <span class="text-5xl font-extrabold tracking-tight text-gray-900 dark:text-white">$19</span>
-                                    <span class="ml-1 text-xl font-semibold text-gray-500 dark:text-gray-400">/month</span>
-                                </div>
-                                <p class="mt-5 text-gray-500 dark:text-gray-400">Enhanced features for serious DBT practitioners.</p>
-                            </div>
-                            <div class="px-6 pt-6 pb-8">
-                                <ul role="list" class="mt-6 space-y-4">
-                                    <li class="flex space-x-3">
-                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">All Basic features</span>
-                                    </li>
-                                    <li class="flex space-x-3">
-                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">Advanced analytics & insights</span>
-                                    </li>
-                                    <li class="flex space-x-3">
-                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">Detailed skills effectiveness tracking</span>
-                                    </li>
-                                    <li class="flex space-x-3">
-                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">Custom diary card templates</span>
-                                    </li>
                                     <li class="flex space-x-3">
                                         <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
@@ -214,8 +184,8 @@
 
                     @if($type === 'therapist' || $type === 'all')
                         <!-- Therapist Pro Plan -->
-                        <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 transition-transform hover:-translate-y-1">
-                            <div class="px-6 py-8">
+                        <div class="plan-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 transition-transform hover:-translate-y-1">
+                            <div class="px-6 py-8 plan-content">
                                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Professional</h3>
                                 <div class="mt-4 flex items-baseline">
                                     <span class="text-5xl font-extrabold tracking-tight text-gray-900 dark:text-white">$49</span>
@@ -224,7 +194,7 @@
                                 <p class="mt-5 text-gray-500 dark:text-gray-400">For individual therapists and practitioners.</p>
                             </div>
                             <div class="px-6 pt-6 pb-8">
-                                <ul role="list" class="mt-6 space-y-4">
+                                <ul role="list" class="mt-6 space-y-4 features-list">
                                     <li class="flex space-x-3">
                                         <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
@@ -261,8 +231,8 @@
 
                     @if($type === 'organization' || $type === 'all')
                         <!-- Organization Enterprise Plan -->
-                        <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 transition-transform hover:-translate-y-1">
-                            <div class="px-6 py-8">
+                        <div class="plan-card bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 transition-transform hover:-translate-y-1">
+                            <div class="px-6 py-8 plan-content">
                                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Enterprise</h3>
                                 <div class="mt-4 flex items-baseline">
                                     <span class="text-5xl font-extrabold tracking-tight text-gray-900 dark:text-white">$199</span>
@@ -271,7 +241,7 @@
                                 <p class="mt-5 text-gray-500 dark:text-gray-400">For clinics and mental health facilities.</p>
                             </div>
                             <div class="px-6 pt-6 pb-8">
-                                <ul role="list" class="mt-6 space-y-4">
+                                <ul role="list" class="mt-6 space-y-4 features-list">
                                     <li class="flex space-x-3">
                                         <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
@@ -294,8 +264,58 @@
                                         <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
                                         </svg>
-                                        <span class="text-sm text-gray-500 dark:text-gray-400">Advanced permissions & roles</span>
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">Advanced administrative controls</span>
                                     </li>
                                     <li class="flex space-x-3">
                                         <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">Priority technical support</span>
+                                    </li>
+                                    <li class="flex space-x-3">
+                                        <svg class="h-5 w-5 flex-shrink-0 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        <span class="text-sm text-gray-500 dark:text-gray-400">Custom branding options</span>
+                                    </li>
+                                </ul>
+                                <div class="mt-8">
+                                    <a href="{{ route('register.with.role', ['role' => 'organization_admin']) }}" class="block w-full bg-primary-600 hover:bg-primary-700 text-white text-center px-4 py-2 rounded-md text-sm font-medium">
+                                        Start 14-day free trial
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer Section -->
+        <footer class="bg-gray-100 dark:bg-gray-800 py-12">
+            <div class="container mx-auto px-6 lg:px-8">
+                <div class="flex flex-col items-center">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-display font-bold text-gray-900 dark:text-white mb-4">Ready to transform your DBT practice?</h2>
+                        <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                            Start your 14-day free trial today and experience the difference a digital DBT diary card can make.
+                        </p>
+                    </div>
+                    <div class="flex space-x-4">
+                        <a href="{{ route('register') }}" class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-md shadow-sm text-sm font-medium">
+                            Sign Up Now
+                        </a>
+                        <a href="/#how-it-works" class="px-5 py-2.5 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 rounded-md shadow-sm text-sm font-medium">
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+                <div class="mt-12 border-t border-gray-200 dark:border-gray-700 pt-8">
+                    <p class="text-sm text-center text-gray-500 dark:text-gray-400">
+                        &copy; {{ date('Y') }} DBT Diary Card. All rights reserved.
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </body>
+</html>
